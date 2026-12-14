@@ -20,6 +20,8 @@ const (
 	pinD1        = machine.GPIO48
 	pinD2        = machine.GPIO40
 	pinD3        = machine.GPIO39
+	pinTouchSDA  = machine.GPIO4
+	pinTouchSCL  = machine.GPIO8
 )
 
 // GPIO matrix outputs of SPI2 that machine.SPI does not route: D1, D3 and D2.
@@ -52,10 +54,10 @@ const (
 //go:align 4
 var pixels frame
 
-// Device is the board's panel. It implements drivers.Displayer.
+// Device is the board's touch display. It implements drivers.Displayer.
 type Device struct{}
 
-// New initializes the panel, clears it to black and turns the backlight on.
+// New initializes panel and touch, clears to black and turns the backlight on.
 // All devices share one panel and one frame buffer, so call it once.
 func New() (*Device, error) {
 	out := machine.PinConfig{Mode: machine.PinOutput}
@@ -70,6 +72,14 @@ func New() (*Device, error) {
 		SDO:       pinD0,
 		SDI:       machine.NoPin,
 		CS:        machine.NoPin, // must stay low across FIFO refills
+	})
+	if err != nil {
+		return nil, err
+	}
+	err = machine.I2C0.Configure(machine.I2CConfig{
+		Frequency: 400_000,
+		SDA:       pinTouchSDA,
+		SCL:       pinTouchSCL,
 	})
 	if err != nil {
 		return nil, err
@@ -118,6 +128,21 @@ func (d *Device) Display() error {
 	}
 	writeQuad(&pixels)
 	return nil
+}
+
+// Touch reports where the display is touched right now. It reads one finger.
+// On an error the state is unknown, which is not the same as released.
+func (d *Device) Touch() (x, y int16, touched bool, err error) {
+	if err := machine.I2C0.Tx(touchAddress, touchRequest, nil); err != nil {
+		return 0, 0, false, err
+	}
+	time.Sleep(50 * time.Microsecond) // the controller needs time to answer
+	record := make([]byte, touchRecord)
+	if err := machine.I2C0.Tx(touchAddress, nil, record); err != nil {
+		return 0, 0, false, err
+	}
+	x, y, touched = decodeTouch(record)
+	return x, y, touched, nil
 }
 
 // command ignores the Tx error: Tx fails only for a bus other than SPI0/SPI1.

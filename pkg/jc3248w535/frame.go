@@ -1,4 +1,4 @@
-// Package jc3248w535 drives the 480x320 AXS15231B QSPI panel of the
+// Package jc3248w535 drives the 480x320 AXS15231B touch display of the
 // Guition JC3248W535 ESP32-S3 board.
 package jc3248w535
 
