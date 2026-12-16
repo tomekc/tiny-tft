@@ -9,6 +9,8 @@ import (
 
 	"jc3248-display/pkg/axs15231b"
 	"jc3248-display/pkg/qspi"
+
+	"tinygo.org/x/drivers"
 )
 
 const (
@@ -27,7 +29,8 @@ const (
 //go:align 4
 var frame [panelWidth * panelHeight * 2]byte
 
-// NewDisplay sets up the board's display and turns the backlight on.
+// NewDisplay sets up the board's display in landscape and turns the backlight
+// on. Use SetRotation on the result for another orientation.
 // Call it once: there is one panel and one frame buffer.
 func NewDisplay() (*axs15231b.Device, error) {
 	pinBacklight.Configure(machine.PinConfig{Mode: machine.PinOutput})
@@ -54,13 +57,18 @@ func NewDisplay() (*axs15231b.Device, error) {
 		return nil, err
 	}
 	display, err := axs15231b.New(bus, machine.I2C0, axs15231b.Config{
-		Width:  panelWidth,
-		Height: panelHeight,
-		Buffer: frame[:],
+		Width:    panelWidth,
+		Height:   panelHeight,
+		Rotation: drivers.Rotation90,
+		Buffer:   frame[:],
 	})
 	if err != nil {
 		return nil, err
 	}
-	pinBacklight.High()
+	EnableBacklight(true)
 	return display, nil
 }
+
+// EnableBacklight turns the backlight on or off. The picture stays in place.
+// Call it after NewDisplay, which sets up the pin.
+func EnableBacklight(enable bool) { pinBacklight.Set(enable) }

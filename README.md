@@ -4,7 +4,7 @@ Runs on the Guition JC3248W535 board (480×320). The packages are split so you c
 
 - `pkg/axs15231b`: the display controller with its touch. It has no microcontroller code or pin numbers. It implements `drivers.Displayer`, so `tinyfont` works with it. `FillRectangle`, `FillScreen` and `DrawBitmap` change the frame buffer, like `SetPixel`; `Display` shows it. `Touch` reads one finger over I²C.
 - `pkg/qspi`: the QSPI bus for any ESP32-S3 board, with pins as settings.
-- `pkg/jc3248w535`: this board's pins, panel size and frame buffer.
+- `pkg/jc3248w535`: this board's pins, panel size and frame buffer. `EnableBacklight` switches the backlight.
 - `examples/demo`: the main example, a test picture made with every drawing method. Its corner labels and letter F show whether the picture is turned, mirrored or has swapped colours.
 - `examples/hello`: white "Hello, world" over a red-to-blue gradient.
 - `examples/touch`: a "Poke me" button that swaps the text. It prints touch coordinates over USB serial.
@@ -14,7 +14,7 @@ To use another module:
 - **ESP32-S3 with other wiring or panel size:** copy `pkg/jc3248w535` and change its values.
 - **Another microcontroller:** also write a type with the one method in `axs15231b.Bus`.
 
-The picture is always landscape. Only the JC3248W535 has been tested.
+The board package starts in landscape; `SetRotation` turns the picture in 90° steps, and touch follows. Only the JC3248W535 has been tested.
 
 Tested build: TinyGo 0.45.0. The frame buffer is in PSRAM, so use the `esp32s3-n16r8-devkit` target.
 

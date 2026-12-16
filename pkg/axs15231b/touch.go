@@ -28,5 +28,6 @@ func (d *Device) Touch() (x, y int16, touched bool, err error) {
 	// The top bits of each high byte are event flags.
 	panelX := int16(r[2]&0x0F)<<8 | int16(r[3])
 	panelY := int16(r[4]&0x0F)<<8 | int16(r[5])
-	return min(panelY, d.height-1), d.width - 1 - min(panelX, d.width-1), true, nil
+	x, y = d.fromPanel(min(panelX, d.width-1), min(panelY, d.height-1))
+	return x, y, true, nil
 }

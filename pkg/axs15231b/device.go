@@ -51,9 +51,11 @@ type Bus interface {
 
 // Config describes the panel behind the controller.
 type Config struct {
-	// Width and Height are the panel's own size, which is portrait.
-	// The driver shows landscape, so Size returns them swapped.
+	// Width and Height are the panel's own size, before rotation.
 	Width, Height int16
+
+	// Rotation turns the picture clockwise. SetRotation can change it later.
+	Rotation drivers.Rotation
 
 	// Buffer holds one frame: Width*Height*2 bytes. The caller allocates it
 	// because it may need special memory or alignment for the Bus.
@@ -64,9 +66,11 @@ type Config struct {
 type Device struct {
 	bus    Bus
 	touch  drivers.I2C
-	width  int16 // portrait, as the panel scans
+	width  int16 // before rotation, as the panel scans
 	height int16
 	buffer []byte // RGB565 in panel scan order, high byte first
+
+	rotation drivers.Rotation
 }
 
 // New initializes the controller and clears the panel to black. Both buses
@@ -77,6 +81,9 @@ func New(bus Bus, touch drivers.I2C, cfg Config) (*Device, error) {
 		return nil, errors.New("axs15231b: buffer must be Width*Height*2 bytes")
 	}
 	d := &Device{bus: bus, touch: touch, width: cfg.Width, height: cfg.Height, buffer: cfg.Buffer}
+	if err := d.SetRotation(cfg.Rotation); err != nil {
+		return nil, err
+	}
 	for _, c := range initSequence {
 		if err := d.command(c.cmd, c.params...); err != nil {
 			return nil, err
@@ -90,22 +97,13 @@ func New(bus Bus, touch drivers.I2C, cfg Config) (*Device, error) {
 	return d, nil
 }
 
-// Size returns the landscape size in pixels.
-func (d *Device) Size() (x, y int16) { return d.height, d.width }
-
 // SetPixel changes the frame buffer; call Display to show it.
 func (d *Device) SetPixel(x, y int16, c color.RGBA) {
-	if x < 0 || y < 0 || x >= d.height || y >= d.width {
+	if w, h := d.Size(); x < 0 || y < 0 || x >= w || y >= h {
 		return
 	}
 	i := d.offset(x, y)
 	d.buffer[i], d.buffer[i+1] = rgb565(c)
-}
-
-// offset returns where the buffer holds a pixel.
-// Rotate here: the panel cannot swap its axes reliably over QSPI.
-func (d *Device) offset(x, y int16) int {
-	return (int(x)*int(d.width) + int(d.width-1-y)) * 2
 }
 
 func rgb565(c color.RGBA) (hi, lo byte) {

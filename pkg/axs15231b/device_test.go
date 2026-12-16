@@ -5,6 +5,8 @@ import (
 	"errors"
 	"image/color"
 	"testing"
+
+	"tinygo.org/x/drivers"
 )
 
 type transaction struct{ header, data []byte }
@@ -33,7 +35,7 @@ func (f *fakeTouch) Tx(addr uint16, w, r []byte) error {
 func newDevice(t *testing.T, bus *fakeBus, touch *fakeTouch, width, height int16) *Device {
 	t.Helper()
 	buffer := bytes.Repeat([]byte{0xAA}, int(width)*int(height)*2)
-	d, err := New(bus, touch, Config{Width: width, Height: height, Buffer: buffer})
+	d, err := New(bus, touch, Config{Width: width, Height: height, Rotation: drivers.Rotation90, Buffer: buffer})
 	if err != nil {
 		t.Fatal(err)
 	}
