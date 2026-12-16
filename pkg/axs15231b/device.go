@@ -98,10 +98,18 @@ func (d *Device) SetPixel(x, y int16, c color.RGBA) {
 	if x < 0 || y < 0 || x >= d.height || y >= d.width {
 		return
 	}
-	// Rotate here: the panel cannot swap its axes reliably over QSPI.
-	i := (int(x)*int(d.width) + int(d.width-1-y)) * 2
-	d.buffer[i] = c.R&0xF8 | c.G>>5
-	d.buffer[i+1] = c.G<<3&0xE0 | c.B>>3
+	i := d.offset(x, y)
+	d.buffer[i], d.buffer[i+1] = rgb565(c)
+}
+
+// offset returns where the buffer holds a pixel.
+// Rotate here: the panel cannot swap its axes reliably over QSPI.
+func (d *Device) offset(x, y int16) int {
+	return (int(x)*int(d.width) + int(d.width-1-y)) * 2
+}
+
+func rgb565(c color.RGBA) (hi, lo byte) {
+	return c.R&0xF8 | c.G>>5, c.G<<3&0xE0 | c.B>>3
 }
 
 // Display sends the whole frame buffer. The panel misplaces partial rectangles

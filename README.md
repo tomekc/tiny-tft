@@ -2,7 +2,7 @@
 
 Runs on the Guition JC3248W535 board (480×320). The packages are split so you can reuse the driver elsewhere:
 
-- `pkg/axs15231b`: the display controller with its touch. It has no microcontroller code or pin numbers. It implements `drivers.Displayer`, so `tinyfont` works with it. `Touch` reads one finger over I²C.
+- `pkg/axs15231b`: the display controller with its touch. It has no microcontroller code or pin numbers. It implements `drivers.Displayer`, so `tinyfont` works with it. `FillRectangle`, `FillScreen` and `DrawBitmap` change the frame buffer, like `SetPixel`; `Display` shows it. `Touch` reads one finger over I²C.
 - `pkg/qspi`: the QSPI bus for any ESP32-S3 board, with pins as settings.
 - `pkg/jc3248w535`: this board's pins, panel size and frame buffer.
 - `examples/hello`: white "Hello, world" over a red-to-blue gradient.
