@@ -8,7 +8,7 @@ import (
 	"image/color"
 	"time"
 
-	"jc3248-display/pkg/jc3248w535"
+	"github.com/tomekc/tiny-tft/pkg/jc3248w535"
 
 	"tinygo.org/x/drivers/pixel"
 	"tinygo.org/x/tinyfont"

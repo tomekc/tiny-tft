@@ -7,8 +7,8 @@ package jc3248w535
 import (
 	"machine"
 
-	"jc3248-display/pkg/axs15231b"
-	"jc3248-display/pkg/qspi"
+	"github.com/tomekc/tiny-tft/pkg/axs15231b"
+	"github.com/tomekc/tiny-tft/pkg/qspi"
 
 	"tinygo.org/x/drivers"
 )

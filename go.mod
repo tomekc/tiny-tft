@@ -1,4 +1,4 @@
-module jc3248-display
+module github.com/tomekc/tiny-tft
 
 go 1.24
 
