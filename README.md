@@ -7,7 +7,7 @@ Only the JC3248W535 has been tested, with TinyGo 0.45.0.
 ## Use it
 
 ```sh
-go get github.com/tomekc/tiny-tft
+go get github.com/tomekc/tiny-tft/pkg/jc3248w535
 ```
 
 ```go
