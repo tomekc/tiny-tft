@@ -21,7 +21,7 @@ const (
 )
 
 // frame lives in external PSRAM, so the target needs the machine.psram tag.
-// esp32s3qspi needs the alignment.
+// qspi needs the alignment.
 //
 //go:section .psram
 //go:align 4
@@ -33,7 +33,7 @@ func NewDisplay() (*axs15231b.Device, error) {
 	pinBacklight.Configure(machine.PinConfig{Mode: machine.PinOutput})
 	pinBacklight.Low() // stay dark until there is a valid picture
 
-	bus, err := esp32s3qspi.New(esp32s3qspi.Config{
+	bus, err := qspi.New(qspi.Config{
 		Frequency: 40_000_000,
 		CS:        machine.GPIO45,
 		SCK:       machine.GPIO47,

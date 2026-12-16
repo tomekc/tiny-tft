@@ -1,8 +1,8 @@
 //go:build esp32s3
 
-// Package esp32s3qspi is a write-only QSPI bus on the ESP32-S3.
+// Package qspi is a write-only QSPI bus on the ESP32-S3.
 // It implements axs15231b.Bus.
-package esp32s3qspi
+package qspi
 
 import (
 	"device/esp"
@@ -54,7 +54,7 @@ func New(cfg Config) (*Bus, error) {
 func (b *Bus) Tx(header, data []byte) error {
 	start := unsafe.Pointer(unsafe.SliceData(data))
 	if uintptr(start)%4 != 0 || len(data)%4 != 0 {
-		return errors.New("esp32s3qspi: data is not made of aligned 32-bit words")
+		return errors.New("qspi: data is not made of aligned 32-bit words")
 	}
 	b.cs.Low()
 	defer b.cs.High()
