@@ -8,6 +8,7 @@ import (
 
 	"jc3248-display/pkg/jc3248w535"
 
+	"tinygo.org/x/drivers"
 	"tinygo.org/x/tinyfont"
 	"tinygo.org/x/tinyfont/freesans"
 )
@@ -39,7 +40,7 @@ func main() {
 }
 
 func run() error {
-	display, err := jc3248w535.New()
+	display, err := jc3248w535.NewDisplay()
 	if err != nil {
 		return err
 	}
@@ -69,7 +70,7 @@ func run() error {
 	}
 }
 
-func draw(display *jc3248w535.Device, text string) error {
+func draw(display drivers.Displayer, text string) error {
 	w, h := display.Size()
 	for y := int16(0); y < h; y++ {
 		blue := uint8(int(y) * 255 / int(h-1))
@@ -90,7 +91,7 @@ func draw(display *jc3248w535.Device, text string) error {
 }
 
 // center writes text in the middle of the line with the given baseline.
-func center(display *jc3248w535.Device, font tinyfont.Fonter, baseline int16, text string, c color.RGBA) {
+func center(display drivers.Displayer, font tinyfont.Fonter, baseline int16, text string, c color.RGBA) {
 	w, _ := display.Size()
 	_, textWidth := tinyfont.LineWidth(font, text)
 	tinyfont.WriteLine(display, font, (w-int16(textWidth))/2, baseline, text, c)

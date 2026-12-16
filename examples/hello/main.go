@@ -26,7 +26,7 @@ func main() {
 }
 
 func draw() error {
-	display, err := jc3248w535.New()
+	display, err := jc3248w535.NewDisplay()
 	if err != nil {
 		return err
 	}
